@@ -22,7 +22,6 @@ const BookDetail = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<String | null>(null);
     const navigate = useNavigate();
-    const location = useLocation();
     const [activeTab] = useState('library');
 
     useEffect(() => {
@@ -53,6 +52,28 @@ const BookDetail = () => {
 
     const handleTabChange = (tab: string) => {
         navigate("/", { state: { activeTab: tab } });
+    };
+
+    const handleReadBook = async () => {
+        const id = bookDetail?.id;
+        if (!id) return;
+        try {
+            await api.put(`/api/books/${id}`, { status: 'reading' });
+            setBookDetail({ ...bookDetail, status: 'reading' });
+        } catch (err) {
+            console.error('Error updating book status:', err);
+        }
+    };
+
+    const handleAddToLibrary = async () => {
+        const id = bookDetail?.id;
+        if (!id) return;
+        try {
+            await api.put(`/api/books/${id}`, { status: 'want-to-read' });
+            setBookDetail({ ...bookDetail, status: 'want-to-read' });
+        } catch (err) {
+            console.error('Error updating book status:', err);
+        }
     };
 
     if (loading) {
@@ -93,9 +114,10 @@ const BookDetail = () => {
                         <div className="w-44 sm:w-52 aspect-[3/4] rounded-xl overflow-hidden shadow-md border border-gray-100 bg-gradient-to-br from-blue-100 to-purple-100">
                             {/* If book.cover: <img src={book.cover} alt="" className="w-full h-full object-cover" /> */}
                             {/* Else placeholder like BookCard: */}
-                            <div className="w-full h-full flex items-center justify-center">
+                            {bookDetail?.cover && <img src={bookDetail.cover} alt={bookDetail.title} className="w-full h-full object-cover" />}
+                            {!bookDetail?.cover && <div className="w-full h-full flex items-center justify-center">
                                 <BookOpen className="text-blue-500" size={48} />
-                            </div>
+                            </div>}
                         </div>
                     </div>
                     {/* Title block */}
@@ -134,11 +156,26 @@ const BookDetail = () => {
                             <p className="text-xs text-gray-500">Genre</p>
                         </div>
                     </div>
+                    {bookDetail?.status === 'reading' && (
+                        <div className="space-y-3">
+                            <p className="text-center text-sm text-gray-500 capitalize">Status: Reading</p>
+                        </div>
+                    )}
+                    {bookDetail?.status === 'want-to-read' && (
+                        <div className="space-y-3">
+                            <p className="text-center text-sm text-gray-500 capitalize">Status: Want to read</p>
+                        </div>
+                    )}
+                    {bookDetail?.status === 'read' && (
+                        <div className="space-y-3">
+                            <p className="text-center text-sm text-gray-500 capitalize">Status: Read</p>
+                        </div>
+                    )}
                     {/* Primary action */}
                     <div className="space-y-3">
                         <button
                             type="button"
-                            onClick={() => { }}
+                            onClick={handleReadBook}
                             className="w-full flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600 text-white font-medium py-3 px-4 rounded-xl shadow-sm transition-colors"
                         >
                             <BookOpen size={20} />
@@ -146,7 +183,7 @@ const BookDetail = () => {
                         </button>
                         <button
                             type="button"
-                            onClick={() => { }}
+                            onClick={handleAddToLibrary}
                             className="w-full flex items-center justify-center gap-2 bg-white hover:bg-gray-50 text-blue-600 font-medium py-3 px-4 rounded-xl border border-blue-200 shadow-sm transition-colors"
                         >
                             <Plus size={20} />
