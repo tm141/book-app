@@ -77,4 +77,4 @@ async function setupEnvironment() {
 
 if (require.main === module) {
   setupEnvironment();
-} 
+}
