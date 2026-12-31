@@ -12,6 +12,7 @@ const HeaderNav = ({ activeTab }: HeaderNavProps) => {
       case 'discover': return 'Discover';
       case 'reading': return 'Reading';
       case 'profile': return 'Profile';
+      case 'Book Details': return 'Book Details';
       default: return 'BookTracker';
     }
   };
